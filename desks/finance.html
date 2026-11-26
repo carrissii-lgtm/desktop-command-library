@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINANCE DESK // HOUSEHOLD VIEW</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="desk-common.css">
+</head>
+<body>
+<div class="desk-frame">
+  <header class="panel desk-header">
+    <div>
+      <div class="label" style="color:var(--good);">FINANCE · DEDICATED WINDOW</div>
+      <h1>FINANCE DESK</h1>
+    </div>
+    <button type="button" class="btn" onclick="window.close()">CLOSE WINDOW</button>
+  </header>
+
+  <div class="grid-2">
+    <section class="panel">
+      <div class="label">SAVINGS &amp; EMERGENCY FUND CALCULATOR</div>
+      <div style="display:grid;gap:8px;margin-top:8px;">
+        <label class="sub">Starting Principal ($) <input type="number" id="fPrin" value="0"></label>
+        <label class="sub">Monthly Contribution ($) <input type="number" id="fMon" value="0"></label>
+        <label class="sub">Annual Interest (%) <input type="number" id="fRate" value="4.0" step="0.1"></label>
+      </div>
+      <div id="fOut" class="sub" style="margin-top:10px;color:var(--good);"></div>
+    </section>
+
+    <section class="panel">
+      <div class="label">HOUSEHOLD BUDGET NOTES (LOCAL ONLY)</div>
+      <textarea id="finNotes" rows="10" style="margin-top:8px;"></textarea>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  const KEY = 'nch_desk_finance_v1';
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || { prin: 0, mon: 0, rate: 4.0, notes: '[LOCAL NOTES]\nTrack household budget items here.' }; }
+  catch { state = { prin: 0, mon: 0, rate: 4.0, notes: '' }; }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+  function calc() {
+    const p = Number(document.getElementById('fPrin').value) || 0;
+    const m = Number(document.getElementById('fMon').value) || 0;
+    const r = (Number(document.getElementById('fRate').value) || 0) / 100 / 12;
+    state.prin = p; state.mon = m; state.rate = Number(document.getElementById('fRate').value) || 0;
+    save();
+    const fv = (yrs) => {
+      const n = yrs * 12;
+      return r ? p * Math.pow(1 + r, n) + m * ((Math.pow(1 + r, n) - 1) / r) : p + m * n;
+    };
+    document.getElementById('fOut').innerHTML =
+      `1 yr: $${Math.round(fv(1)).toLocaleString()} · 3 yr: $${Math.round(fv(3)).toLocaleString()} · 5 yr: $${Math.round(fv(5)).toLocaleString()}`;
+  }
+
+  document.getElementById('fPrin').value = state.prin;
+  document.getElementById('fMon').value = state.mon;
+  document.getElementById('fRate').value = state.rate;
+  ['fPrin', 'fMon', 'fRate'].forEach((id) => document.getElementById(id).addEventListener('input', calc));
+  const notes = document.getElementById('finNotes');
+  notes.value = state.notes || '';
+  notes.oninput = () => { state.notes = notes.value; save(); };
+  calc();
+})();
+</script>
+</body>
+</html>

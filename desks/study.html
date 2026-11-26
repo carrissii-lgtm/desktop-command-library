@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STUDY DESK // COURSEWORK</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="desk-common.css">
+</head>
+<body>
+<div class="desk-frame">
+  <header class="panel desk-header">
+    <div>
+      <div class="label">SCHOOL · DEDICATED WINDOW</div>
+      <h1>STUDY DESK</h1>
+    </div>
+    <button type="button" class="btn" onclick="window.close()">CLOSE WINDOW</button>
+  </header>
+
+  <div class="banner">
+    <strong>Starter Outline:</strong> Course modules below are starter examples only (not an official syllabus). Edits auto-save to <code>localStorage</code>.
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <div class="label">MODULES (CLICK STATUS TO CYCLE)</div>
+      <div id="modList" style="display:grid;gap:8px;margin-top:8px;"></div>
+      <form id="addModForm" style="display:flex;gap:8px;margin-top:10px;">
+        <input id="modIn" placeholder="Add module / assignment…" required>
+        <button type="submit" class="btn good">ADD</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="label">STUDY SCRATCHPAD</div>
+      <textarea id="studyNotes" rows="12" style="margin-top:8px;"></textarea>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  const KEY = 'nch_desk_study_v1';
+  const def = {
+    modules: [
+      { id: 'm1', title: 'Module 1: Number Sense, Ratios & Proportions', status: 'IN-PROGRESS' },
+      { id: 'm2', title: 'Module 2: Linear Models & Rate of Change', status: 'TODO' },
+      { id: 'm3', title: 'Module 3: Probability & Basic Statistics', status: 'TODO' },
+      { id: 'm4', title: 'Module 4: Financial & Applied Quantitative Reasoning', status: 'TODO' }
+    ],
+    notes: '[EXAMPLE PLACEHOLDER]\nFormula reminders, due dates, and study notes.'
+  };
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || def; } catch { state = def; }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+  function render() {
+    const box = document.getElementById('modList');
+    box.innerHTML = '';
+    state.modules.forEach((m) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel-2);';
+      const title = document.createElement('span');
+      title.textContent = m.title;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ' + (m.status === 'DONE' ? 'good' : m.status === 'IN-PROGRESS' ? 'amber' : '');
+      btn.textContent = m.status;
+      btn.onclick = () => {
+        const order = ['TODO', 'IN-PROGRESS', 'DONE'];
+        m.status = order[(order.indexOf(m.status) + 1) % order.length];
+        save(); render();
+      };
+      row.append(title, btn);
+      box.append(row);
+    });
+    const notes = document.getElementById('studyNotes');
+    notes.value = state.notes || '';
+    notes.oninput = () => { state.notes = notes.value; save(); };
+  }
+
+  document.getElementById('addModForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = document.getElementById('modIn').value.trim();
+    if (!v) return;
+    state.modules.push({ id: 'm-' + Date.now(), title: v, status: 'TODO' });
+    document.getElementById('modIn').value = '';
+    save(); render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

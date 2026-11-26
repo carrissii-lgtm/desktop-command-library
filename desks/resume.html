@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESUME DESK // CAREER</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="desk-common.css">
+</head>
+<body>
+<div class="desk-frame">
+  <header class="panel desk-header">
+    <div>
+      <div class="label">CAREER · DEDICATED WINDOW</div>
+      <h1>RESUME DESK</h1>
+    </div>
+    <button type="button" class="btn" onclick="window.close()">CLOSE WINDOW</button>
+  </header>
+
+  <section class="panel">
+    <div class="label">RESUME DRAFT &amp; TARGET ROLES (LOCAL STORAGE)</div>
+    <textarea id="resNotes" rows="14" style="margin-top:8px;"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+      <span class="sub">Auto-saved locally in browser.</span>
+      <button type="button" class="btn good" id="copySanBtn">COPY SANITIZED FOR AI</button>
+    </div>
+  </section>
+</div>
+<script src="../js/sanitizer.js"></script>
+<script>
+(function () {
+  const KEY = 'nch_desk_resume_v1';
+  const el = document.getElementById('resNotes');
+  el.value = localStorage.getItem(KEY) || '[LOCAL DRAFT]\nPaste resume bullets or target job descriptions here. Use "COPY SANITIZED FOR AI" to strip phone/email before sending to an AI.';
+  el.addEventListener('input', () => localStorage.setItem(KEY, el.value));
+  document.getElementById('copySanBtn').addEventListener('click', () => {
+    const res = window.HUB_SANITIZER.sanitizeText(el.value);
+    navigator.clipboard?.writeText(res.sanitized);
+    alert(`Copied sanitized text (${res.redactedCount} PII item(s) redacted).`);
+  });
+})();
+</script>
+</body>
+</html>

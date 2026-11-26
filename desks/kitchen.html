@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PANTRY / KITCHEN DESK // BULK PREP</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="desk-common.css">
+</head>
+<body>
+<div class="desk-frame">
+  <header class="panel desk-header" style="border-color:rgba(255,184,0,.45);">
+    <div>
+      <div class="label" style="color:var(--amber);">CULINARY · DEDICATED WINDOW</div>
+      <h1>PANTRY &amp; KITCHEN DESK</h1>
+    </div>
+    <button type="button" class="btn" onclick="window.close()">CLOSE WINDOW</button>
+  </header>
+
+  <div class="grid-2">
+    <section class="panel">
+      <div class="label">BULK RECIPES (SCALE 1x / 2x / 3x)</div>
+      <div id="recList" style="display:grid;gap:8px;margin-top:8px;"></div>
+    </section>
+
+    <section class="panel">
+      <div class="label">SHOPPING &amp; FREEZER NOTES</div>
+      <textarea id="kitchenNotes" rows="12" style="margin-top:8px;"></textarea>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  const KEY = 'nch_desk_kitchen_v1';
+  const def = {
+    recipes: [
+      { id: 'r1', name: '[STARTER EXAMPLE] Bulk Pulled Chicken', base: 8, scale: 1, items: ['5 lbs chicken', '2 cups broth', '2 tbsp garlic powder', '1 tbsp smoked paprika'] },
+      { id: 'r2', name: '[STARTER EXAMPLE] House Beef & Bean Chili', base: 10, scale: 1, items: ['3 lbs ground beef', '3 cans beans', '2 cans crushed tomatoes', '2 onions'] }
+    ],
+    notes: '[STARTER EXAMPLE]\nFreezer inventory & shopping list notes.'
+  };
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || def; } catch { state = def; }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+  function render() {
+    const box = document.getElementById('recList');
+    box.innerHTML = '';
+    state.recipes.forEach((r) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'padding:9px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);';
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>${r.name}</strong><span class="sub">${r.base * r.scale} servings</span></div>`;
+      const btns = document.createElement('div');
+      btns.style.cssText = 'display:flex;gap:6px;margin:6px 0;';
+      [1, 2, 3].forEach((s) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ' + (r.scale === s ? 'amber' : '');
+        b.textContent = s + 'x';
+        b.onclick = () => { r.scale = s; save(); render(); };
+        btns.append(b);
+      });
+      const ul = document.createElement('ul');
+      ul.style.cssText = 'margin:4px 0 0 18px;padding:0;font-size:12.5px;color:var(--muted);';
+      r.items.forEach((it) => {
+        const li = document.createElement('li');
+        li.textContent = it + (r.scale > 1 ? ` (×${r.scale})` : '');
+        ul.append(li);
+      });
+      card.append(btns, ul);
+      box.append(card);
+    });
+    const notes = document.getElementById('kitchenNotes');
+    notes.value = state.notes || '';
+    notes.oninput = () => { state.notes = notes.value; save(); };
+  }
+  render();
+})();
+</script>
+</body>
+</html>

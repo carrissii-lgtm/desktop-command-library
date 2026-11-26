@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NICHOLAS // COMMAND HUB</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="hub" id="hub">
+  <!-- TOP BAR: Context Switcher (replaces multi-AI switcher) + Helper Status + Central Time Clock -->
+  <header class="panel header">
+    <div class="brand">
+      <div class="reactor" aria-hidden="true"></div>
+      <div>
+        <h1>COMMAND HUB</h1>
+        <div class="sub">Personal command center · v2</div>
+      </div>
+    </div>
+
+    <nav class="dock" aria-label="Workspace Contexts">
+      <button type="button" class="ctx-btn active" style="--c: var(--cyan)" data-ctx="command">
+        <b>COMMAND</b><span>Resident AI · Home</span>
+      </button>
+      <button type="button" class="ctx-btn" style="--c: var(--good)" data-ctx="feeds">
+        <b>FEEDS &amp; SLOTS</b><span>Live registry · Agent brief</span>
+      </button>
+      <button type="button" class="ctx-btn" style="--c: var(--amber)" data-ctx="claims">
+        <b>CLAIMS GATE</b><span>Locked VA workspace</span>
+      </button>
+      <button type="button" class="ctx-btn" style="--c: #60a5fa" data-ctx="sites">
+        <b>SITES &amp; OPS</b><span>Websites · Repo probe</span>
+      </button>
+    </nav>
+
+    <div class="hdr-status">
+      <span class="state bad" id="helperPill" aria-live="polite">HELPER OFFLINE</span>
+      <button type="button" class="vbtn" id="btnOpenPush">AGENT PUSH</button>
+      <button type="button" class="vbtn" id="btnHelperCfg" title="Configure local helper &amp; AI endpoint">⚙ HELPER</button>
+    </div>
+
+    <div class="clock">
+      <div class="t num" id="clockT">--:-- CT</div>
+      <div class="d" id="clockD"></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- LEFT COLUMN: Desk Cards (each opens its own dedicated page in a separate window) -->
+    <section class="col apps" aria-label="Desks">
+      <button type="button" class="panel module secure" data-app="va" title="Opens Claims Desk in a separate window (Passphrase Gated) · Alt+1">
+        <kbd class="deskkey">Alt+1</kbd>
+        <div class="art-thumb">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <line x1="7" y1="8" x2="7" y2="74" stroke="#b9c4d0" stroke-width="2"/>
+            <g fill="none" stroke-width="2.8" stroke-linecap="round">
+              <path d="M8 14q14-5 28 0t28 0" stroke="#ff4d6d"/>
+              <path d="M8 22q14-5 28 0t28 0" stroke="#e8eef6"/>
+              <path d="M8 30q14-5 28 0t28 0" stroke="#ff4d6d"/>
+              <path d="M8 38q14-5 28 0t28 0" stroke="#e8eef6"/>
+              <path d="M8 46q14-5 28 0t28 0" stroke="#ff4d6d"/>
+            </g>
+            <rect x="8" y="9" width="24" height="21" rx="1" fill="#1f4fa8"/>
+            <polygon points="26,53 28.1,59.1 34.6,59.2 29.4,63.1 31.3,69.3 26,65.6 20.7,69.3 22.6,63.1 17.4,59.2 23.9,59.1" fill="#ffb800"/>
+            <rect x="77" y="31" width="18" height="29" rx="7" fill="rgba(200,210,222,.16)" stroke="#c9d3de" stroke-width="1.6" transform="rotate(-10 86 45)"/>
+            <rect x="91" y="35" width="18" height="29" rx="7" fill="rgba(200,210,222,.1)" stroke="#9fb0c2" stroke-width="1.6" transform="rotate(12 100 50)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="label" style="color: var(--amber)">VA · Gated Workspace</div>
+          <h3>Claims desk</h3>
+          <span class="pill attn" id="st-va">LOCKED</span>
+          <div class="sub" id="sub-va">Passphrase required</div>
+          <div class="desknext">Click to open in new window</div>
+        </div>
+      </button>
+
+      <button type="button" class="panel module" data-app="school" title="Opens Study Desk in a separate window · Alt+2">
+        <kbd class="deskkey">Alt+2</kbd>
+        <div class="art-thumb">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <rect x="8" y="40" width="42" height="9" rx="2" fill="rgba(255,184,0,.25)" stroke="#ffb800" stroke-width="1.4"/>
+            <rect x="14" y="49" width="40" height="9" rx="2" fill="rgba(201,166,255,.25)" stroke="#c9a6ff" stroke-width="1.4"/>
+            <rect x="10" y="58" width="44" height="9" rx="2" fill="rgba(0,240,255,.25)" stroke="#00f0ff" stroke-width="1.4"/>
+            <polygon points="78,12 112,24 78,36 44,24" fill="rgba(0,240,255,.18)" stroke="#00f0ff" stroke-width="1.8"/>
+            <path d="M60 29v12q18 9 36 0V29" fill="rgba(0,240,255,.1)" stroke="#00f0ff" stroke-width="1.8"/>
+            <path d="M78 24L104 28v17" stroke="#ffb800" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="label">School · Coursework</div>
+          <h3>Study desk</h3>
+          <span class="pill ok">READY</span>
+          <div class="desknext">Click to open in new window</div>
+        </div>
+      </button>
+
+      <button type="button" class="panel module" data-app="culinary" title="Opens Pantry / Kitchen Desk in a separate window · Alt+3">
+        <kbd class="deskkey">Alt+3</kbd>
+        <div class="art-thumb">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <path d="M58 46h46v16q0 8-8 8H66q-8 0-8-8z" fill="rgba(255,184,0,.25)" stroke="#ffb800" stroke-width="1.8"/>
+            <path d="M55 46q26-10 52 0" stroke="#ffb800" fill="none" stroke-width="1.8"/>
+            <g fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round">
+              <path d="M20 48v24M16 48v7q4 4 8 0v-7"/><path d="M36 48q7 6 0 13v11"/>
+            </g>
+            <g fill="none" stroke="rgba(0,240,255,.75)" stroke-width="1.6" stroke-linecap="round">
+              <path d="M70 34q-4-6 0-12t0-12"/><path d="M81 32q-4-6 0-12t0-12"/><path d="M92 34q-4-6 0-12t0-12"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="label">Culinary · Bulk Prep</div>
+          <h3>Pantry desk</h3>
+          <span class="pill ok">READY</span>
+          <div class="desknext">Click to open in new window</div>
+        </div>
+      </button>
+
+      <button type="button" class="panel module" data-app="finance" title="Opens Finance Desk in a separate window · Alt+4">
+        <kbd class="deskkey">Alt+4</kbd>
+        <div class="art-thumb">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <rect x="8" y="12" width="52" height="28" rx="3" fill="rgba(0,255,136,.14)" stroke="#00ff88" stroke-width="1.6"/>
+            <circle cx="34" cy="26" r="8.5" fill="none" stroke="#00ff88" stroke-width="1.4"/>
+            <text x="34" y="30.6" text-anchor="middle" font-size="12" font-weight="700" fill="#00ff88">$</text>
+            <g fill="rgba(0,240,255,.28)" stroke="#00f0ff" stroke-width="1.2">
+              <rect x="70" y="54" width="9" height="18"/><rect x="83" y="46" width="9" height="26"/><rect x="96" y="36" width="9" height="36"/>
+            </g>
+            <polyline points="66,48 80,38 92,42 110,16" stroke="#00ff88" stroke-width="2.2" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="label">Finance</div>
+          <h3>Finance desk</h3>
+          <span class="pill ok">READY</span>
+          <div class="desknext">Click to open in new window</div>
+        </div>
+      </button>
+
+      <button type="button" class="panel module" data-app="resume" title="Opens Resume Desk in a separate window · Alt+5">
+        <kbd class="deskkey">Alt+5</kbd>
+        <div class="art-thumb">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <path d="M28 5h40l14 14v56H28z" fill="rgba(232,238,246,.1)" stroke="#e8eef6" stroke-width="1.6"/>
+            <path d="M68 5v14h14" fill="none" stroke="#e8eef6" stroke-width="1.6"/>
+            <g stroke="#7f9bb8" stroke-width="2" stroke-linecap="round">
+              <line x1="34" y1="37" x2="76" y2="37"/><line x1="34" y1="45" x2="72" y2="45"/><line x1="34" y1="53" x2="76" y2="53"/>
+            </g>
+            <path d="M86 50l6 6 12-14" stroke="#00ff88" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="label">Career</div>
+          <h3>Resume desk</h3>
+          <span class="pill ok">READY</span>
+          <div class="desknext">Click to open in new window</div>
+        </div>
+      </button>
+
+      <div class="panel deskstatus" aria-label="Status">
+        <div class="label">Status</div>
+        <div class="row"><span>Resident AI</span><b>Single (Local)</b></div>
+        <div class="row"><span>Context</span><b id="dsDesk">Command Home</b></div>
+        <div class="row"><span>Sanitizer</span><b style="color:var(--good)">Armed</b></div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: Single Resident AI Command Stage + Context Panels (NO desk iframes) -->
+    <section class="col center" aria-label="Resident AI Command Stage">
+      <div class="panel core">
+        <div class="stage-head">
+          <div>
+            <span class="label">RESIDENT AI // COMMAND STAGE</span>
+            <span class="sub" style="margin-left:8px;">One resident assistant · no multi-model clutter</span>
+          </div>
+          <span class="pill ok">PII SANITIZER ON</span>
+        </div>
+
+        <div class="convo" id="convo">
+          <div class="msg system">Resident AI command stage ready. All typed input and attached files pass through the regex PII sanitizer before reaching the model. Try: "open study", "open claims", "game mode on", or attach a local file.</div>
+        </div>
+
+        <div class="sanitizer-bar">
+          <span id="sanitizerStatus">SANITIZER ARMED</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="tag" id="attachBadge" hidden></span>
+            <button type="button" class="vbtn crit" id="clearAttachBtn" hidden>CLEAR FILE</button>
+          </div>
+        </div>
+
+        <form class="cmd" id="cmdForm" autocomplete="off">
+          <label class="vbtn" for="attachFileInput" title="Load a local text file via Browser File API (sanitized before AI)">
+            + FILE
+            <input type="file" id="attachFileInput" accept=".txt,.md,.csv,.json,.log" hidden>
+          </label>
+          <input id="cmdInput" type="text" placeholder="Talk to Resident AI… (SSNs, VA file #, EDIPI, phones, emails, DOBs are auto-redacted)" aria-label="Command">
+          <button type="submit" class="send">SEND</button>
+        </form>
+      </div>
+
+      <!-- CONTEXT: COMMAND (default bottom trio: Home Live Brief + Quick Notes + To-do) -->
+      <div class="trio" id="ctxCommand">
+        <div class="panel site-card-panel" id="siteCardClearVaMath" data-site-id="clear-va-math">
+          <div class="site-card-head">
+            <span class="label site-card-title">Clear VA Math</span>
+            <span class="live-dot" title="Live site" aria-hidden="true"></span>
+            <span class="sub live-tag">LIVE</span>
+          </div>
+          <div class="site-card-status site-card-status--checking">Checking…</div>
+          <div class="sub">Loading snapshot…</div>
+        </div>
+        <div class="panel">
+          <div class="label">Quick notes</div>
+          <ul class="list" id="notes"></ul>
+          <form class="addrow" data-list="notes"><input id="noteIn" placeholder="Add a note (#claims, #study…)" aria-label="Add a note"></form>
+        </div>
+        <div class="panel">
+          <div class="label">To-do</div>
+          <ul class="list" id="todo"></ul>
+          <form class="addrow" data-list="todo"><input id="todoIn" placeholder="Add a task (#claims, #study…)" aria-label="Add a task"></form>
+        </div>
+      </div>
+
+      <!-- CONTEXT: FEEDS & SLOTS -->
+      <div class="panel context-panel" id="ctxFeeds" hidden>
+        <div class="head">
+          <span class="label">HOME // LIVE-FEED &amp; AGENT SLOTS</span>
+          <button type="button" class="vbtn good" id="btnPollAllSlots">POLL ALL SLOTS</button>
+        </div>
+        <div class="slots-grid" id="homeSlotsGrid"></div>
+      </div>
+
+      <!-- CONTEXT: CLAIMS GATE -->
+      <div class="panel context-panel" id="ctxClaims" hidden>
+        <div id="claimsGateBox"></div>
+        <div class="slots-grid" id="vaSlotsGrid" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- CONTEXT: SITES & OPS -->
+      <div class="panel context-panel" id="ctxSites" hidden>
+        <div id="sitesOpsBox"></div>
+        <div class="slots-grid" id="sitesSlotsGrid" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Inbox, Telemetry, VERONICA Defense, Side Live Slots -->
+    <section class="col right" aria-label="Status and Defense">
+      <div class="panel">
+        <div class="head"><span class="label">Inbox</span><span class="sub">External windows</span></div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <a class="vbtn" href="https://mail.google.com" target="_blank" rel="noopener noreferrer">OPEN GMAIL</a>
+          <a class="vbtn" href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">OPEN CALENDAR</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="label">Telemetry · live (via helper)</div>
+        <div class="meter"><span>CPU</span><span class="bar"><i id="b-cpu"></i></span><span class="num" id="v-cpu">offline</span></div>
+        <div class="meter"><span>RAM</span><span class="bar"><i id="b-ram"></i></span><span class="num" id="v-ram">offline</span></div>
+        <div class="dstat" id="aiStat">Checking local helper…</div>
+      </div>
+
+      <div class="panel defense">
+        <div class="head">
+          <span class="label" style="color: var(--crit)">VERONICA · Defense</span>
+          <span class="sub">2-step arm · local helper</span>
+        </div>
+        <div class="dgrid">
+          <button type="button" class="dbtn" id="btnGame">GAME MODE</button>
+          <button type="button" class="dbtn" id="btnWeb">PAUSE WEB</button>
+          <button type="button" class="dbtn" id="btnBackup">BACKUP NOW</button>
+          <button type="button" class="dbtn" id="btnLock">LOCK PC</button>
+        </div>
+        <div class="dstat" id="defStat">VERONICA actions require local helper running.</div>
+        <div class="head" style="margin-top:8px;">
+          <span class="label" style="color: var(--crit)">Activity · live</span>
+          <span class="sub">sanitizer · gate · helper</span>
+        </div>
+        <ul class="events" id="events"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="head"><span class="label">SIDE // LIVE SLOTS</span><span class="sub">Registry</span></div>
+        <div class="slots-stack" id="sideSlots"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="panel today" aria-label="Today">
+    <span class="label">Today</span>
+    <span class="ti"><b id="todayDate"></b></span>
+    <span class="ti" id="todoCount"></span>
+    <span class="sys" id="sysLine">checking helper…</span>
+  </footer>
+</div>
+
+<!-- MODAL: Bind / Config Live Slot -->
+<div class="modal" id="modalBinder" hidden>
+  <div class="panel modal-box" role="dialog" aria-modal="true" aria-labelledby="binderTitle">
+    <div class="head">
+      <span class="label" id="binderTitle">BIND LIVE-FEED SLOT</span>
+      <button type="button" class="x" data-close-modal="modalBinder" aria-label="Close">×</button>
+    </div>
+    <form class="form-grid" id="formBinder">
+      <label>Target Slot <select id="bindSlotId" required></select></label>
+      <label>Source ID (slug) <input type="text" id="bindSourceId" placeholder="e.g. federal-register-va"></label>
+      <label>Source Type
+        <select id="bindSourceType">
+          <option value="json-http">json-http (Poll JSON endpoint)</option>
+          <option value="rss-or-atom">rss-or-atom (Parse RSS/Atom XML)</option>
+          <option value="html-excerpt">html-excerpt (HTML fetch or iframe embed)</option>
+          <option value="manual-or-agent">manual-or-agent (Pushed by agent)</option>
+          <option value="empty">empty (Unbind slot)</option>
+        </select>
+      </label>
+      <label>Endpoint / Feed URL <input type="url" id="bindEndpoint" placeholder="https://..."></label>
+      <label>Refresh Interval (ms) <input type="number" id="bindRefreshMs" min="5000" step="5000" value="120000"></label>
+      <label>Renderer
+        <select id="bindRenderer">
+          <option value="auto">auto</option>
+          <option value="va-register-list">va-register-list</option>
+          <option value="github-status">github-status</option>
+          <option value="github-repo">github-repo</option>
+          <option value="rss-list">rss-list</option>
+          <option value="iframe-embed">iframe-embed</option>
+          <option value="agent-brief">agent-brief</option>
+        </select>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="vbtn" data-close-modal="modalBinder">CANCEL</button>
+        <button type="submit" class="send">SAVE &amp; POLL</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Agent Push -->
+<div class="modal" id="modalPush" hidden>
+  <div class="panel modal-box" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
+    <div class="head">
+      <span class="label" id="pushTitle">PUSH AGENT / MANUAL PAYLOAD</span>
+      <button type="button" class="x" data-close-modal="modalPush" aria-label="Close">×</button>
+    </div>
+    <form class="form-grid" id="formPush">
+      <label>Target Slot <select id="pushSlotId" required></select></label>
+      <label>Sender <input type="text" id="pushSender" value="Elon / Manual" required></label>
+      <label>Headline <input type="text" id="pushHeadline" placeholder="Daily brief..." required></label>
+      <label>Body <textarea id="pushBody" rows="4" placeholder="Payload text..."></textarea></label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="vbtn" data-close-modal="modalPush">CANCEL</button>
+        <button type="submit" class="send">PUSH TO SLOT</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Helper & Local AI Config -->
+<div class="modal" id="modalHelper" hidden>
+  <div class="panel modal-box" role="dialog" aria-modal="true" aria-labelledby="helperCfgTitle">
+    <div class="head">
+      <span class="label" id="helperCfgTitle">LOCAL HELPER &amp; RESIDENT AI CONFIG</span>
+      <button type="button" class="x" data-close-modal="modalHelper" aria-label="Close">×</button>
+    </div>
+    <form class="form-grid" id="formHelperCfg">
+      <label>Local Helper Base URL <input type="url" id="cfgHelperUrl" placeholder="http://127.0.0.1:8765" required></label>
+      <label>Optional Local AI Endpoint (e.g. Ollama proxy; blank = local commands only) <input type="url" id="cfgAiUrl" placeholder="http://127.0.0.1:11434/api/generate"></label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="vbtn" data-close-modal="modalHelper">CANCEL</button>
+        <button type="submit" class="send">SAVE CONFIG</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="js/sanitizer.js"></script>
+<script src="js/va-gate.js"></script>
+<script src="js/registry.js"></script>
+<script src="js/cvm-snapshot.js"></script>
+<script src="js/site-cards.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

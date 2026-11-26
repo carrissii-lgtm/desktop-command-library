@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLAIMS DESK // GATED VA WORKSPACE</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="desk-common.css">
+</head>
+<body>
+<div class="desk-frame">
+  <header class="panel desk-header" style="border-color:rgba(255,184,0,.55);">
+    <div>
+      <div class="label" style="color:var(--amber);">VA CLAIMS &amp; GI BILL · DEDICATED WINDOW</div>
+      <h1>CLAIMS DESK (PASSPHRASE GATED)</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="pill bad" id="gatePill">LOCKED</span>
+      <button type="button" class="btn crit" id="lockBtn" hidden>LOCK NOW</button>
+      <button type="button" class="btn" onclick="window.close()">CLOSE WINDOW</button>
+    </div>
+  </header>
+
+  <div class="banner">
+    <strong>Local Only &amp; Sanitized:</strong> Data here stays in your browser (<code>localStorage</code> + Browser File API). No personal claim status or VA rate tables are invented. Any text prepared for AI is passed through <code>HUB_SANITIZER</code> first.
+  </div>
+
+  <!-- LOCKED VIEW -->
+  <section class="panel" id="lockedView">
+    <div class="label" style="color:var(--amber);">EXPLICIT UNLOCK REQUIRED</div>
+    <p class="sub" id="lockMsg">This VA/Claims desk is locked by default. Enter your local passphrase to unlock for this browser session.</p>
+    <form id="unlockForm" style="display:flex;gap:8px;max-width:440px;margin-top:8px;">
+      <input type="password" id="passIn" placeholder="Passphrase…" required>
+      <button type="submit" class="btn amber" id="unlockBtn">UNLOCK</button>
+    </form>
+  </section>
+
+  <!-- UNLOCKED VIEW -->
+  <div id="unlockedView" hidden>
+    <div class="grid-2">
+      <section class="panel">
+        <div class="label">LOCAL CLAIM WORKSPACE NOTES</div>
+        <textarea id="vaNotes" rows="10" style="margin-top:8px;"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+          <span class="sub">Auto-saved to localStorage</span>
+          <button type="button" class="btn good" id="sanitizeNotesBtn">COPY SANITIZED FOR AI</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="label">LOCAL FILE READER (BROWSER FILE API + SANITIZER)</div>
+        <p class="sub">Read a local claim/letter file in-browser. Raw text never leaves this window; sanitized output strips SSN, VA File #, EDIPI, Phone, Email, DOB.</p>
+        <input type="file" id="fileIn" accept=".txt,.md,.csv,.json,.log" style="margin-top:6px;">
+        <pre id="fileOut" class="sub" style="margin-top:8px;white-space:pre-wrap;max-height:220px;overflow:auto;border:1px solid var(--line);padding:8px;border-radius:4px;">No file loaded.</pre>
+        <button type="button" class="btn amber" id="copySanFileBtn" hidden>COPY SANITIZED FILE TEXT</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="../js/sanitizer.js"></script>
+<script src="../js/va-gate.js"></script>
+<script>
+(function () {
+  const gate = window.HUB_VA_GATE;
+  const lockedView = document.getElementById('lockedView');
+  const unlockedView = document.getElementById('unlockedView');
+  const gatePill = document.getElementById('gatePill');
+  const lockBtn = document.getElementById('lockBtn');
+  const passIn = document.getElementById('passIn');
+  const unlockBtn = document.getElementById('unlockBtn');
+  const lockMsg = document.getElementById('lockMsg');
+
+  function render() {
+    const unlocked = gate.isUnlocked();
+    lockedView.hidden = unlocked;
+    unlockedView.hidden = !unlocked;
+    lockBtn.hidden = !unlocked;
+    gatePill.className = 'pill ' + (unlocked ? 'ok' : 'bad');
+    gatePill.textContent = unlocked ? 'UNLOCKED' : 'LOCKED';
+
+    if (!unlocked) {
+      const hasPass = gate.hasPassphraseConfigured();
+      passIn.placeholder = hasPass ? 'Enter passphrase to unlock…' : 'Create local passphrase (min 4 chars)…';
+      unlockBtn.textContent = hasPass ? 'UNLOCK' : 'SET & UNLOCK';
+    } else {
+      const data = gate.loadLocalData();
+      const notesEl = document.getElementById('vaNotes');
+      notesEl.value = data.notes || '';
+      notesEl.oninput = () => {
+        data.notes = notesEl.value;
+        gate.saveLocalData(data);
+      };
+    }
+  }
+
+  document.getElementById('unlockForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = gate.hasPassphraseConfigured()
+      ? await gate.unlock(passIn.value)
+      : await gate.setPassphrase(passIn.value);
+    if (!res.ok) {
+      lockMsg.textContent = res.error;
+      lockMsg.style.color = 'var(--crit)';
+    } else {
+      passIn.value = '';
+      render();
+    }
+  });
+
+  lockBtn.addEventListener('click', () => {
+    gate.lock();
+    render();
+  });
+
+  document.getElementById('sanitizeNotesBtn').addEventListener('click', () => {
+    const res = window.HUB_SANITIZER.sanitizeText(document.getElementById('vaNotes').value);
+    navigator.clipboard?.writeText(res.sanitized);
+    alert(`Copied sanitized notes (${res.redactedCount} PII item(s) redacted).`);
+  });
+
+  let lastSanitized = '';
+  document.getElementById('fileIn').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const res = await gate.readLocalFileWithSanitizer(f);
+    if (res.ok) {
+      lastSanitized = res.sanitizedText;
+      document.getElementById('fileOut').textContent =
+        `[Sanitized Preview — ${res.redactedCount} PII redacted: ${res.categories.join(', ') || 'none'}]\n\n` +
+        res.sanitizedText.slice(0, 2500);
+      document.getElementById('copySanFileBtn').hidden = false;
+    }
+  });
+
+  document.getElementById('copySanFileBtn').addEventListener('click', () => {
+    navigator.clipboard?.writeText(lastSanitized);
+    alert('Copied sanitized file text to clipboard.');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
